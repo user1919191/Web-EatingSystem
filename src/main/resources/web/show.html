@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线点餐系统</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html, body {
+            height: 100%;
+        }
+        body {
+            min-height: 100vh;
+            font-family: 'Poppins', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            color: #222;
+            letter-spacing: 0.02em;
+            background: linear-gradient(120deg, #f8fafc 0%, #e0e7ef 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        /* SVG 背景装饰 */
+        .bg-svg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            width: 95vw;
+            height: 95vh;
+            max-width: 95vw;
+            max-height: 95vh;
+            margin: 5vh auto 5vh auto;
+            background: rgba(255,255,255,0.85);
+            border-radius: 32px;
+            box-shadow: 0 8px 40px 0 rgba(60,60,120,0.10), 0 1.5px 4px 0 rgba(0,0,0,0.04);
+            overflow: hidden;
+            display: flex;
+            min-height: unset;
+            min-width: unset;
+            backdrop-filter: blur(8px);
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 1100px), (max-height: 700px) {
+            .container {
+                width: 98vw;
+                height: auto;
+                max-width: 98vw;
+                max-height: unset;
+                margin: 1vw auto;
+            }
+        }
+        .content {
+            flex: 1;
+            padding: 56px 56px 36px 56px;
+            background: rgba(250,250,255,0.85);
+            min-height: 600px;
+            position: relative;
+            border-radius: 0 32px 32px 0;
+            box-shadow: 0 2px 16px rgba(60,60,120,0.06);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar {
+            width: 270px;
+            background: linear-gradient(135deg, #fdf6e3 60%, #cbe7f7 100%);
+            color: #b21f1f;
+            padding: 48px 0 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-radius: 32px 0 0 32px;
+            box-shadow: 2px 0 16px rgba(60,60,120,0.08);
+            z-index: 2;
+            position: relative;
+        }
+        .sidebar h2 {
+            font-size: 2.2rem;
+            margin-bottom: 38px;
+            color: #ffb347;
+            letter-spacing: 2px;
+            font-weight: 800;
+            text-shadow: 0 2px 12px rgba(255,215,0,0.12);
+        }
+        .sidebar-menu {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sidebar-item {
+            width: 100%;
+            padding: 14px 0 14px 44px;
+            font-size: 1.13rem;
+            color: #b21f1f;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.25s, color 0.2s, box-shadow 0.2s, transform 0.18s;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-radius: 0 32px 32px 0;
+            position: relative;
+            font-weight: 500;
+            outline: none;
+            will-change: background, color, box-shadow, transform;
+        }
+        .sidebar-item.active, .sidebar-item:hover {
+            background: rgba(255,255,255,0.18);
+            color: #ff8c00;
+            box-shadow: 2px 0 12px rgba(255,215,0,0.10);
+            transform: scale(1.04);
+        }
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 7px;
+            border-radius: 0 7px 7px 0;
+            background: linear-gradient(180deg, #ffd700 60%, #ff8c00 100%);
+        }
+        .sidebar-footer {
+            position: absolute;
+            bottom: 18px;
+            left: 0; right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .user-avatar {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700 60%, #ffb347 100%);
+            box-shadow: 0 2px 8px #ffd70033;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #fff;
+            margin-bottom: 2px;
+        }
+        .user-name {
+            font-size: 1rem;
+            color: #b21f1f;
+            font-weight: 600;
+        }
+        .user-center-btn {
+            background: #fffbe6;
+            color: #b21f1f;
+            border: none;
+            border-radius: 16px;
+            padding: 4px 14px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px #ffd70022;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .user-center-btn:hover {
+            background: #ffd700;
+            color: #fff;
+        }
+        .user-center-modal {
+            position: fixed; z-index: 9999;
+            left: 0; top: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.18);
+            display: flex; align-items: center; justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+        .user-center-content {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px #ffd70022;
+            padding: 36px 32px 28px 32px;
+            min-width: 340px; max-width: 90vw;
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(.77,0,.18,1);
+        }
+        .user-center-content .close-btn {
+            position: absolute; right: 18px; top: 12px;
+            font-size: 2rem; color: #b21f1f; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .user-center-content .close-btn:hover { color: #ff8c00; }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .float-nutrition-btn {
+            position: fixed;
+            right: 36px; bottom: 36px;
+            z-index: 9999;
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fffbe6 60%, #ffd700 100%);
+            box-shadow: 0 4px 24px #ffd70044;
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.18s;
+            animation: floatBtnIn 0.7s cubic-bezier(.77,0,.18,1);
+        }
+        .float-nutrition-btn:hover {
+            box-shadow: 0 8px 32px #ffd70088;
+            transform: scale(1.08) rotate(-8deg);
+        }
+        @keyframes floatBtnIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+        .nutrition-modal {
+            position: fixed; z-index: 10000;
+            right: 36px; bottom: 110px;
+            background: rgba(255,255,255,0.98);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px #ffd70022;
+            min-width: 320px; max-width: 90vw;
+            padding: 28px 24px 18px 24px;
+            animation: popIn 0.4s cubic-bezier(.77,0,.18,1);
+        }
+        .nutrition-content { position: relative; }
+        .nutrition-content .close-btn {
+            position: absolute; right: 8px; top: 2px;
+            font-size: 1.6rem; color: #b21f1f; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nutrition-content .close-btn:hover { color: #ff8c00; }
+        .section-title {
+            font-size: 2.2rem;
+            color: #b21f1f;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+        /* 轮播图美化+动画 */
+        .carousel-container {
+            position: relative;
+            /*TODo 轮播图高度*/
+            /*min-height: 525px;*/
+            min-height: 700px;
+            max-width: 100%;
+            overflow: hidden;
+            margin-left: 0;
+            margin-right: 0;
+            height: 525px;
+        }
+        .carousel {
+            display: flex;
+            transition: transform 0.7s cubic-bezier(.77,0,.18,1);
+            height: 525px;
+        }
+        .carousel-item {
+            min-width: 100%;
+            height: 525px;
+            position: relative;
+            opacity: 0;
+            animation: fadeInCard 0.7s cubic-bezier(.77,0,.18,1) forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-item img.carousel-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 4px 24px #ffd70044;
+            display: block;
+        }
+        .carousel-item.active img {
+            filter: brightness(1) saturate(1.2) drop-shadow(0 4px 24px #ffd70044);
+        }
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .carousel-caption {
+            position: absolute;
+            left: 18px;
+            top: 18px;
+            background: rgba(255,255,255,0.85);
+            color: #b21f1f;
+            padding: 10px 22px;
+            border-radius: 16px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.10);
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+        .carousel-controls {
+            position: absolute;
+            left: 18px;
+            right: 18px;
+            bottom: 18px;
+            width: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .carousel-btn {
+            background: linear-gradient(135deg, #fffbe6 60%, #ffd700 100%);
+            color: #ff8c00;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-size: 2.1rem;
+            box-shadow: 0 4px 16px #ffd70033, 0 2px 8px #ffd70022;
+            transition: background 0.2s, color 0.2s, transform 0.18s;
+            will-change: background, color, transform;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            border: 2px solid #ffe7a0;
+            position: relative;
+            overflow: hidden;
+        }
+        .carousel-btn svg {
+            display: block;
+            filter: drop-shadow(0 2px 6px #ffd70033);
+            transition: transform 0.18s cubic-bezier(.77,0,.18,1);
+        }
+        .carousel-btn:hover svg {
+            transform: scale(1.18) translateY(-3px) rotate(-8deg);
+            filter: drop-shadow(0 6px 16px #ffd70077);
+        }
+        .carousel-btn:active svg {
+            transform: scale(0.98) translateY(2px);
+        }
+        .carousel-btn:before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 60% 40%, #fffbe6 60%, #ffd700 100%);
+            opacity: 0.5;
+            z-index: 0;
+        }
+        .carousel-btn svg {
+            position: relative;
+            z-index: 1;
+        }
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            position: absolute;
+            bottom: 22px;
+            left: 0; right: 0;
+            z-index: 2;
+            background: rgba(255,255,255,0.65);
+            border-radius: 16px;
+            padding: 8px 0 6px 0;
+        }
+        .indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f7e7c1;
+            margin: 0 4px;
+            transition: background 0.2s, transform 0.18s, box-shadow 0.18s;
+            cursor: pointer;
+            box-shadow: 0 2px 8px #ffd70022;
+            border: 2px solid #ffe7a0;
+            position: relative;
+        }
+        .indicator.active {
+            background: linear-gradient(135deg, #ffd700 60%, #ffb347 100%);
+            box-shadow: 0 4px 16px #ffd70099, 0 2px 8px #ffd70022, 0 0 8px 2px #ffe06688;
+            border: 2px solid #ffb347;
+            transform: scale(1.22);
+        }
+        .indicator:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 18px #ffd70055, 0 2px 8px #ffd70022;
+        }
+        /* 菜单导航栏 */
+        .menu-nav-bar {
+            display: flex;
+            gap: 28px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .menu-nav-item {
+            background: #fff;
+            color: #b21f1f;
+            border: 2px solid #fdbb2d;
+            border-radius: 24px;
+            padding: 10px 34px;
+            font-size: 1.13rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.08);
+            transition: all 0.2s cubic-bezier(.77,0,.18,1);
+            outline: none;
+        }
+        .menu-nav-item.active, .menu-nav-item:hover {
+            background: linear-gradient(90deg, #fdbb2d 60%, #fca311 100%);
+            color: #fff;
+            border-color: #fca311;
+            box-shadow: 0 6px 24px rgba(253,187,45,0.18);
+            transform: scale(1.08);
+        }
+        /* 菜品卡片 */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 28px;
+        }
+        .food-card {
+            background: rgba(255,255,255,0.98);
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(60,60,120,0.08);
+            transition: box-shadow 0.2s, transform 0.18s;
+            position: relative;
+            animation: fadeInCard 0.7s cubic-bezier(.77,0,.18,1);
+        }
+        .food-card:hover {
+            box-shadow: 0 8px 32px rgba(253,187,45,0.18);
+            transform: translateY(-4px) scale(1.03);
+        }
+        .food-img {
+            height: 160px;
+            width: 100%;
+            object-fit: cover;
+            border-bottom: 3px solid #fdbb2d;
+            border-radius: 18px 18px 0 0;
+            transition: filter 0.2s;
+        }
+        .food-card:hover .food-img {
+            filter: brightness(1.08) saturate(1.15);
+        }
+        .food-info {
+            padding: 18px 16px 16px 16px;
+        }
+        .food-name {
+            font-size: 1.18rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .food-desc {
+            color: #6c757d;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .food-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .food-price {
+            font-size: 1.22rem;
+            font-weight: bold;
+            color: #b21f1f;
+        }
+        .add-cart-btn {
+            background: linear-gradient(135deg, #ffd700 60%, #ff8c00 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.18);
+            transition: background 0.2s, transform 0.2s;
+            z-index: 2;
+            position: absolute;
+            top: 18px;
+            right: 18px;
+        }
+        .add-cart-btn:hover {
+            background: linear-gradient(135deg, #ffdb4d 60%, #ff9d00 100%);
+            transform: scale(1.12);
+        }
+        /* 聊天框美化+动画 */
+        .chat-container {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 420px;
+            width: 100%;
+            margin: 0;
+            background: rgba(255,255,255,0.98);
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .chat-messages {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            min-height: 200px;
+            max-height: none;
+            padding: 18px;
+        }
+        .chat-messages span {
+            border-radius: 16px;
+            padding: 12px 20px;
+            font-size: 1.05rem;
+            margin: 8px 0;
+            display: inline-block;
+            max-width: 70%;
+            box-shadow: 0 2px 8px rgba(60,60,120,0.08);
+            animation: chatBubbleIn 0.4s cubic-bezier(.77,0,.18,1);
+        }
+        @keyframes chatBubbleIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-input-bar {
+            display: flex;
+            border-top: 1px solid #eee;
+            padding: 12px 16px;
+            background: #fafafa;
+        }
+        .chat-input {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 1.05rem;
+            background: #f5f5f5;
+            margin-right: 12px;
+            box-shadow: 0 1px 4px rgba(60,60,120,0.04);
+        }
+        .chat-send-btn {
+            background: linear-gradient(90deg, #ffd700 60%, #ff8c00 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.12);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .chat-send-btn:disabled {
+            background: #eee;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+        /* 购物车、订单 */
+        .cart-list, .order-list, .order-summary {
+            width: 100%;
+            background: rgba(255,255,255,0.98);
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 24px;
+            animation: fadeInCard 0.7s cubic-bezier(.77,0,.18,1);
+        }
+        .cart-item, .order-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-item:last-child, .order-item:last-child {
+            border-bottom: none;
+        }
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .cart-item-img {
+            width: 64px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .cart-item-name {
+            font-weight: 600;
+        }
+        .cart-item-count {
+            margin: 0 10px;
+        }
+        .cart-item-remove {
+            color: #b21f1f;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .cart-item-remove:hover {
+            color: #ff5252;
+        }
+        .order-summary {
+            background: #fffbe6;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            font-size: 1.13rem;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.10);
+        }
+        .order-actions {
+            display: flex;
+            gap: 22px;
+            justify-content: flex-end;
+        }
+        .order-btn {
+            background: linear-gradient(90deg, #ffd700 60%, #ff8c00 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.12);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .order-btn:disabled {
+            background: #eee;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+        .pay-success {
+            text-align: center;
+            color: #2e7d32;
+            font-size: 1.7rem;
+            margin-top: 60px;
+            animation: paySuccessPop 0.7s cubic-bezier(.77,0,.18,1);
+        }
+        @keyframes paySuccessPop {
+            0% { opacity: 0; transform: scale(0.7); }
+            60% { opacity: 1; transform: scale(1.15); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        /* 响应式优化 */
+        @media (max-width: 1100px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; justify-content: center; padding: 10px 0; border-radius: 32px 32px 0 0; }
+            .sidebar-menu { flex-direction: row; gap: 0; }
+            .sidebar-item { padding: 10px 12px; font-size: 0.98rem; border-radius: 0 0 32px 32px; }
+            .content { border-radius: 0 0 32px 32px; padding: 24px 6px; }
+            .sidebar-footer { bottom: 8px; }
+        }
+        @media (max-width: 700px) {
+            .content { padding: 12px 2px; }
+            .carousel-container { max-width: 100%; }
+            .food-grid { grid-template-columns: 1fr; }
+        }
+        .nutrition-tooltip {
+            display: none;
+            position: absolute;
+            bottom: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fffbe6;
+            color: #b21f1f;
+            padding: 6px 18px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px #ffd70022;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s, transform 0.18s;
+        }
+        .float-nutrition-btn:hover .nutrition-tooltip {
+            display: block;
+            opacity: 1;
+            transform: translateX(-50%) translateY(-6px) scale(1.04);
+        }
+        .seat-block {
+            transition: box-shadow 0.2s, opacity 0.2s;
+        }
+        .seat-block:hover {
+            box-shadow: 0 4px 16px #ffd70055;
+            z-index: 2;
+        }
+        
+        .table-item {
+            transition: all 0.25s;
+        }
+        
+        .table-item:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        .table-item.selected {
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255,215,0,0.8);
+        }
+        #seat-map-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            overflow-x: auto;
+            background: transparent;
+        }
+        #seat-map {
+            width: 100%;
+            max-width: 1100px;
+            min-width: 800px;
+            height: 670px;
+            background: #f8fafc;
+            border-radius: 18px;
+            box-shadow: 0 2px 12px #aaa2;
+            margin: 0 auto;
+            position: relative;
+        }
+        @media (max-width: 1200px) {
+            #seat-map, #seat-map-wrapper {
+                max-width: 100vw;
+                width: 100vw;
+            }
+        }
+        .dish-detail-modal {
+            position: fixed;
+            z-index: 9999;
+            left: 0; top: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.18);
+            display: none; /* JS控制为flex */
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .dish-detail-content {
+            background: linear-gradient(135deg, #fffbe6 60%, #ffd700 100%);
+            border-radius: 28px;
+            box-shadow: 0 8px 40px 0 rgba(60,60,120,0.18), 0 1.5px 4px 0 rgba(0,0,0,0.08);
+            padding: 38px 38px 28px 38px;
+            min-width: 340px; max-width: 92vw;
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(.77,0,.18,1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .dish-detail-content h3 {
+            font-size: 2rem;
+            color: #b21f1f;
+            margin-bottom: 18px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+        .dish-detail-content p {
+            color: #6c757d;
+            margin: 6px 0;
+            font-size: 1.08rem;
+            text-align: center;
+        }
+        #dish-sauces {
+            margin: 18px 0 22px 0;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        #dish-sauces label {
+            background: #fff;
+            border: 1.5px solid #ffd700;
+            border-radius: 16px;
+            padding: 6px 18px;
+            font-size: 1.05rem;
+            color: #b21f1f;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, border 0.2s;
+            margin-bottom: 6px;
+            user-select: none;
+        }
+        #dish-sauces input[type=checkbox] {
+            margin-right: 6px;
+            accent-color: #ffd700;
+        }
+        #dish-sauces label:hover, #dish-sauces input[type=checkbox]:checked + span {
+            background: #ffd700;
+            color: #fff;
+            border-color: #ffb347;
+        }
+        #add-to-cart-btn {
+            background: linear-gradient(90deg, #ffd700 60%, #ff8c00 100%);
+            color: #fff;
+            border: none;
+            border-radius: 18px;
+            padding: 12px 38px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(253,187,45,0.18);
+            transition: background 0.2s, box-shadow 0.2s, transform 0.18s;
+            margin-top: 10px;
+        }
+        #add-to-cart-btn:hover {
+            background: linear-gradient(90deg, #ffdb4d 60%, #ff9d00 100%);
+            transform: scale(1.06);
+        }
+        .close-btn {
+            position: absolute;
+            right: 18px; top: 12px;
+            font-size: 2rem;
+            color: #b21f1f;
+            cursor: pointer;
+            transition: color 0.2s;
+            z-index: 2;
+        }
+        .close-btn:hover { color: #ff8c00; }
+        /* 在CSS中美化sidebar-user-center按钮 */
+        /* 移除sidebar-user-center相关美化样式 */
+        /* 2. 美化个人中心相关样式 */
+        .user-info-card {
+            background: linear-gradient(135deg, #fffbe6 60%, #ffd700 100%);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px #ffd70022, 0 1.5px 4px #ffd70011;
+            padding: 32px 36px 24px 36px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 32px;
+            max-width: 100%;
+            width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .user-avatar-big {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700 60%, #ffb347 100%);
+            box-shadow: 0 2px 8px #ffd70033;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; color: #fff;
+            font-weight: bold;
+        }
+        .user-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 1.13rem;
+            color: #b21f1f;
+        }
+        .user-center-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .user-center-tab-btn {
+            background: #fffbe6;
+            color: #b21f1f;
+            border: 2px solid #ffd700;
+            border-radius: 18px 18px 0 0;
+            padding: 10px 38px;
+            font-size: 1.08rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px #ffd70022;
+            transition: all 0.2s cubic-bezier(.77,0,.18,1);
+            outline: none;
+        }
+        .user-center-tab-btn.active, .user-center-tab-btn:hover {
+            background: linear-gradient(90deg, #ffd700 60%, #ffb347 100%);
+            color: #fff;
+            border-color: #ffb347;
+            box-shadow: 0 6px 24px #ffd70033;
+            transform: scale(1.08);
+        }
+        #user-center-tab-content {
+            background: #fff;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 2px 8px #ffd70011;
+            padding: 28px 32px;
+            min-height: 180px;
+            max-width: 100%;
+            width: 100%;
+            margin: 0 0 32px 0;
+        }
+        @media (max-width: 700px) {
+            .user-info-card, #user-center-tab-content { padding: 12px 6px; }
+            .user-info-card { flex-direction: column; gap: 12px; }
+        }
+        #menu-food-list {
+          max-height: 60vh;
+          overflow-y: auto;
+          padding-right: 8px;
+          scrollbar-width: thin;
+          scrollbar-color: #ffd700 #fffbe6;
+        }
+        #menu-food-list::-webkit-scrollbar {
+          width: 8px;
+          background: #fffbe6;
+        }
+        #menu-food-list::-webkit-scrollbar-thumb {
+          background: #ffd700;
+          border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG 背景装饰 -->
+    <svg class="bg-svg" width="100vw" height="100vh" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="1600" cy="-100" rx="500" ry="300" fill="#ffd70022"/>
+        <ellipse cx="200" cy="1000" rx="400" ry="200" fill="#b21f1f18"/>
+        <ellipse cx="1000" cy="900" rx="300" ry="120" fill="#1a2a6c13"/>
+        <ellipse cx="-100" cy="-100" rx="300" ry="200" fill="#ff8c0022"/>
+    </svg>
+    <div class="container">
+        <div class="sidebar">
+            <h2>点餐系统</h2>
+            <div class="sidebar-menu">
+                <button class="sidebar-item active" data-section="restaurant"><i class="fas fa-store"></i>今日推荐</button>
+                <button class="sidebar-item" data-section="menu"><i class="fas fa-utensils"></i>菜单</button>
+                <button class="sidebar-item" data-section="seat"><i class="fas fa-chair"></i>座位</button>
+                <button class="sidebar-item" data-section="ai"><i class="fas fa-robot"></i>AI客服</button>
+                <button class="sidebar-item" data-section="cart"><i class="fas fa-shopping-cart"></i>查看购物车</button>
+                <button class="sidebar-item" data-section="order"><i class="fas fa-file-invoice"></i>生成订单</button>
+                <button class="sidebar-item" id="user-center-btn" data-section="usercenter"><i class="fas fa-user-circle"></i>个人中心</button>
+            </div>
+            <div id="sidebar-user-center-detail" style="width:100%;"></div>
+            <div class="sidebar-footer">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div class="user-name" id="user-name">未登录</div>
+            </div>
+        </div>
+        <div class="content" id="main-content">
+            <!-- 右侧内容区，动态渲染 -->
+        </div>
+    </div>
+    <!-- 个人中心弹窗 -->
+    <div class="user-center-modal" id="user-center-modal" style="display:none;">
+      <div class="user-center-content">
+        <span class="close-btn" id="close-user-center">&times;</span>
+        <div id="user-center-info"></div>
+        <div id="user-center-orders"></div>
+        <div id="user-center-sum"></div>
+        <button class="user-center-btn" id="user-order-detail-btn">历史订单详情</button>
+        <button class="user-center-btn" id="user-edit-btn">修改个人信息</button>
+      </div>
+    </div>
+    <!-- 右下角营养分析按钮和弹窗 -->
+    <button class="float-nutrition-btn" id="float-nutrition-btn" title="营养分析">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <g>
+          <ellipse cx="18" cy="18" rx="17" ry="17" fill="#fffbe6" stroke="#ffd700" stroke-width="2"/>
+          <rect x="10" y="22" width="16" height="2.5" rx="1.2" fill="#b21f1f"/>
+          <rect x="16.5" y="10" width="3" height="10" rx="1.5" fill="#b21f1f"/>
+          <rect x="13.5" y="10" width="9" height="3" rx="1.5" fill="#ffd700"/>
+          <path d="M24 26c0-3-2.5-5.5-6-5.5s-6 2.5-6 5.5" stroke="#b21f1f" stroke-width="2" fill="none"/>
+          <circle cx="18" cy="14" r="1.5" fill="#ffb347"/>
+          <polyline points="22,18 26,14 28,16" stroke="#ffb347" stroke-width="2" fill="none"/>
+        </g>
+      </svg>
+      <span class="nutrition-tooltip">营养分析</span>
+    </button>
+    <div class="nutrition-modal" id="nutrition-modal" style="display:none;">
+      <div class="nutrition-content" id="nutrition-content">
+        <span class="close-btn" id="close-nutrition">&times;</span>
+        <div id="nutrition-result" style="min-height:80px;"></div>
+      </div>
+    </div>
+    <!-- 历史订单详情弹窗 -->
+    <div class="order-detail-modal" id="order-detail-modal" style="display:none;">
+      <div class="order-detail-content">
+        <span class="close-btn" id="close-order-detail">&times;</span>
+        <div id="order-detail-list"></div>
+      </div>
+    </div>
+    <!-- 修改个人信息弹窗 -->
+    <div class="user-edit-modal" id="user-edit-modal" style="display:none;">
+      <div class="user-edit-content">
+        <span class="close-btn" id="close-user-edit">&times;</span>
+        <form id="user-edit-form">
+          <label>用户名：<input name="username" required></label><br>
+          <label>账号：<input name="useraccount" required></label><br>
+          <label>性别：<input name="usersex"></label><br>
+          <label>年龄：<input name="userage" type="number"></label><br>
+          <button type="submit">保存</button>
+        </form>
+        <div id="user-edit-msg"></div>
+      </div>
+    </div>
+    <!-- 菜品详情弹窗 -->
+    <div class="dish-detail-modal" id="dish-detail-modal" style="display:none;">
+      <div class="dish-detail-content">
+        <span class="close-btn" id="close-dish-detail">&times;</span>
+        <div id="dish-detail-info"></div>
+        <div id="dish-sauces">
+          <label><input type="checkbox" value="微辣"> 微辣</label>
+          <label><input type="checkbox" value="巨辣"> 巨辣</label>
+          <label><input type="checkbox" value="香菜"> 香菜</label>
+          <label><input type="checkbox" value="酸笋"> 酸笋</label>
+          <label><input type="checkbox" value="葱花"> 葱花</label>
+        </div>
+        <button id="add-to-cart-btn">加入购物车</button>
+      </div>
+    </div>
+    <script>
+    const API_BASE = 'http://localhost:8101/api';
+
+    // 全局状态
+    let currentSection = 'restaurant';
+    let menuCategories = [];
+    let currentMenuCategory = null;
+    let menuDishes = [];
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let orderInfo = null;
+
+    const layoutData = [
+        {id: "windows", name: "取餐窗口", width: 1100, height: 40, top: 0, left: 0, className: "service-area"},
+        {id: "zone-a", name: "A区座位", width: 460, height: 255, top: 60, left: 60, className: "seating-area"},
+        {id: "zone-b", name: "B区座位", width: 460, height: 260, top: 60, left: 580, className: "seating-area"},
+        {id: "central-windows", name: "中心窗口", width: 90, height: 90, top: 335, left: 505, className: "service-area"},
+        {id: "zone-c1", name: "C区座位", width: 210, height: 190, top: 360, left: 60, className: "seating-area"},
+        {id: "zone-c2", name: "C区2", width: 210, height: 260, top: 360, left: 270, className: "seating-area"},
+        {id: "zone-d", name: "D区座位", width: 240, height: 150, top: 420, left: 800, className: "seating-area"},
+        {id: "zone-d2", name: "D区2", width: 180, height: 200, top: 420, left: 620, className: "seating-area"},
+        {id: "zone-e", name: "E区座位", width: 420, height: 50, top: 360, left: 620, className: "seating-area"},
+        {id: "entrance-left", name: "左侧入口", width: 30, height: 80, top: 314, left: 2, className: "entrance"},
+        {id: "entrance-right", name: "右侧入口", width: 30, height: 80, top: 324, left: 1072, className: "entrance"},
+        {id: "entrance-bottom", name: "底部入口", width: 100, height: 30, top: 620, left: 500, className: "entrance"},
+        {id: "supermarket", name: "超市", width: 230, height: 80, top: 570, left: 0, className: "commercial"},
+        {id: "sink-right", name: "洗手池", width: 40, height: 150, top: 80, left: 1060, className: "facility"},
+        {id: "sink-left", name: "洗手池", width: 40, height: 150, top: 80, left: 0, className: "facility"},
+        {id: "tea-shop", name: "奶茶店", width: 100, height: 60, top: 590, left: 1000, className: "commercial"},
+        {id: "mxbc-shop", name: "蜜雪冰城", width: 100, height: 60, top: 590, left: 900, className: "commercial"},
+        {id: "yht-shop", name: "益禾堂", width: 100, height: 60, top: 590, left: 800, className: "commercial"}
+    ];
+    let selectedSeatId = localStorage.getItem('selectedSeatId') || null;
+    let lockedSeats = JSON.parse(localStorage.getItem('lockedSeats') || '[]');
+
+    // 入口
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.sidebar-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentSection = this.getAttribute('data-section');
+                renderSection();
+            });
+        });
+        renderSection();
+        fetchUserInfo(); // 页面加载时自动刷新个人中心信息
+    });
+
+    // 渲染主内容区
+    function renderSection() {
+        const content = document.getElementById('main-content');
+        if (currentSection === 'restaurant') {
+            renderRestaurant(content);
+        } else if (currentSection === 'menu') {
+            renderMenuSection(content);
+        } else if (currentSection === 'ai') {
+            renderAI(content);
+        } else if (currentSection === 'cart') {
+            renderCart(content);
+        } else if (currentSection === 'order') {
+            renderOrder(content);
+        } else if (currentSection === 'seat') {
+            renderSeat(content);
+        } else if (currentSection === 'usercenter') {
+            renderUserCenter(content);
+        }
+    }
+
+    // 1. 餐厅详情（轮播图+排行菜品）
+    function renderRestaurant(content) {
+        content.innerHTML = `
+            <div class="section-title"><i class="fas fa-store"></i>今日推荐</div>
+            <div class="carousel-info-wrapper" style="display:flex;gap:36px;align-items:stretch;min-height:525px;">
+                <div class="carousel-container" style="flex:3 1 75%;min-width:0;">
+                    <div class="carousel"></div>
+                    <div class="carousel-controls">
+                        <div class="carousel-btn prev-btn" title="上一张">
+                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                                <defs>
+                                    <radialGradient id="arrowGrad1" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#fffbe6"/>
+                                        <stop offset="100%" stop-color="#ffd700"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="18" cy="18" r="16" fill="url(#arrowGrad1)" stroke="#ffd700" stroke-width="2"/>
+                                <path d="M21 12l-6 6 6 6" stroke="#ff8c00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="carousel-btn next-btn" title="下一张">
+                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                                <defs>
+                                    <radialGradient id="arrowGrad2" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#fffbe6"/>
+                                        <stop offset="100%" stop-color="#ffd700"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="18" cy="18" r="16" fill="url(#arrowGrad2)" stroke="#ffd700" stroke-width="2"/>
+                                <path d="M15 12l6 6-6 6" stroke="#ff8c00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="carousel-indicators"></div>
+                    <div id="carousel-dish-recommend" style="margin-top:24px;font-size:1.08rem;color:#2c3e50;background:rgba(255,255,255,0.92);border-radius:12px;padding:18px 22px;box-shadow:0 2px 8px #ffd70022;text-align:left;"></div>
+                </div>
+                <div class="carousel-dish-info" style="flex:1 1 25%;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(255,255,255,0.92);border-radius:18px;box-shadow:0 2px 12px #ffd70022;padding:32px 18px;">
+                    <div id="carousel-dish-name" style="font-size:2rem;font-weight:700;color:#b21f1f;margin-bottom:18px;text-align:center;"></div>
+                    <div id="carousel-dish-desc" style="font-size:1.13rem;color:#6c757d;margin-bottom:18px;text-align:center;"></div>
+                    <div id="carousel-dish-price" style="font-size:1.35rem;font-weight:bold;color:#ff8c00;text-align:center;"></div>
+                    <div id="carousel-dish-recommend-info" style="margin-top:24px;font-size:1.08rem;color:#2c3e50;background:rgba(255,255,255,0.92);border-radius:12px;padding:18px 22px;box-shadow:0 2px 8px #ffd70022;text-align:left;"></div>
+                </div>
+            </div>
+        `;
+        // 确保 .carousel 元素已插入 DOM 后再渲染
+        requestAnimationFrame(() => {
+            fetch(`${API_BASE}/dish/rank/dish`, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200 && Array.isArray(data.data)) {
+                        renderCarousel(data.data);
+                    }
+                });
+        });
+    }
+    function renderCarousel(dishes) {
+        const carousel = document.querySelector('.carousel');
+        const indicators = document.querySelector('.carousel-indicators');
+        carousel.innerHTML = dishes.map((dish, idx) => `
+            <div class="carousel-item${idx===0?' active':''}">
+                <img src="${getImageUrl(dish.dishpicture)}" class="carousel-img" alt="${dish.dishname}">
+                <div class="carousel-caption">${dish.dishname}</div>
+            </div>
+        `).join('');
+        indicators.innerHTML = dishes.map((_, idx) => `<div class="indicator${idx===0?' active':''}" data-index="${idx}"></div>`).join('');
+        initCarousel(dishes);
+    }
+    function initCarousel(dishes) {
+        const len = dishes.length;
+        const carousel = document.querySelector('.carousel');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        const indicators = document.querySelectorAll('.indicator');
+        let currentIndex = 0;
+        function showSlide(index) {
+            if (index < 0) index = len - 1;
+            if (index >= len) index = 0;
+            carousel.style.transform = `translateX(-${index * 100}%)`;
+            currentIndex = index;
+            indicators.forEach((ind, i) => {
+                ind.classList.toggle('active', i === currentIndex);
+            });
+            document.querySelectorAll('.carousel-item').forEach((item, i) => {
+                item.classList.toggle('active', i === currentIndex);
+            });
+            // 同步右侧菜品信息和推荐语
+            const dish = dishes[currentIndex];
+            document.getElementById('carousel-dish-name').innerText = dish.dishname;
+            document.getElementById('carousel-dish-desc').innerText = dish.dishcomment || '';
+            document.getElementById('carousel-dish-price').innerText = '¥' + dish.dishprice;
+            document.getElementById('carousel-dish-recommend-info').innerText = dish.DishDescription || '';
+            // 轮播图下方也显示推荐语（可选）
+            if(document.getElementById('carousel-dish-recommend')){
+                document.getElementById('carousel-dish-recommend').innerText = dish.DishDescription || '';
+            }
+        }
+        prevBtn.onclick = () => showSlide(currentIndex - 1);
+        nextBtn.onclick = () => showSlide(currentIndex + 1);
+        indicators.forEach(ind => {
+            ind.onclick = function() {
+                showSlide(parseInt(this.getAttribute('data-index')));
+            };
+        });
+        showSlide(0);
+    }
+
+    // 2. 菜单（顶部分类+菜品）
+    function renderMenuSection(content) {
+        content.innerHTML = `
+            <div class="section-title"><i class="fas fa-utensils"></i>菜单</div>
+            <div class="menu-nav-bar"></div>
+            <div class="food-grid" id="menu-food-list"></div>
+        `;
+        fetch(`${API_BASE}/category/list`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.code === 200 && Array.isArray(data.data)) {
+                menuCategories = data.data;
+                renderMenuNavBar();
+            }
+        });
+    }
+    function renderMenuNavBar() {
+        const navBar = document.querySelector('.menu-nav-bar');
+        navBar.innerHTML = menuCategories.map((cat, idx) =>
+            `<div class="menu-nav-item${idx === 0 ? ' active' : ''}" data-categoryid="${cat.categoryid}">${cat.categoryname}</div>`
+        ).join('');
+        if (menuCategories.length > 0) {
+            currentMenuCategory = menuCategories[0].categoryid;
+            loadDishesByCategory(currentMenuCategory);
+        }
+        navBar.querySelectorAll('.menu-nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                navBar.querySelectorAll('.menu-nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                currentMenuCategory = this.getAttribute('data-categoryid');
+                loadDishesByCategory(currentMenuCategory);
+            });
+        });
+    }
+    function loadDishesByCategory(categoryid) {
+        const foodList = document.getElementById('menu-food-list');
+        foodList.innerHTML = "<div style='color:#aaa;text-align:center;width:100%;padding:40px 0;'>加载中...</div>";
+        fetch(`${API_BASE}/dish/get/cateId`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `cateId=${encodeURIComponent(categoryid)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.code === 200 && Array.isArray(data.data)) {
+                menuDishes = data.data;
+                renderMenuDishes(menuDishes);
+            } else {
+                foodList.innerHTML = "<div style='color:#aaa;text-align:center;width:100%;padding:40px 0;'>暂无数据</div>";
+            }
+        })
+        .catch(() => {
+            foodList.innerHTML = "<div style='color:#aaa;text-align:center;width:100%;padding:40px 0;'>加载失败</div>";
+        });
+    }
+    function renderMenuDishes(dishes) {
+        const foodList = document.getElementById('menu-food-list');
+        if (!Array.isArray(dishes) || dishes.length === 0) {
+            foodList.innerHTML = "<div style='color:#aaa;text-align:center;width:100%;padding:40px 0;'>暂无数据</div>";
+            return;
+        }
+        foodList.innerHTML = dishes.map((item, idx) => `
+            <div class='food-card' style="position:relative;">
+                <div class='status available' style="position:absolute;top:18px;right:18px;z-index:2;">${item.dishstatus === 1 ? '供应中' : '停售'}</div>
+                <img src='${getImageUrl(item.dishpicture)}' class='food-img' alt='${item.dishname}'>
+                <div class='food-info'>
+                    <h4 class='food-name'>${item.dishname}</h4>
+                    <p class='food-desc'>${item.dishcomment || ''}</p>
+                    <div class='food-footer'>
+                        <div class='food-price'>¥${item.dishprice}</div>
+                        <button class='add-cart-btn' title='加入购物车' data-idx='${idx}' style="position:static;">+</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        foodList.querySelectorAll('.add-cart-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const idx = parseInt(this.getAttribute('data-idx'));
+                const dish = dishes[idx];
+                addToCart(dish);
+                btn.innerText = '✓';
+                setTimeout(()=>{btn.innerText = '+'}, 800);
+            });
+        });
+    }
+    function addToCart(dish) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const exist = cart.find(item => item.dishid === dish.dishid);
+        if (exist) {
+            exist.count = (exist.count || 1) + 1;
+        } else {
+            cart.push({...dish, count: 1});
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    // 3. 座位选择
+    function renderSeat(content) {
+        content.innerHTML = `
+            <div class="section-title"><i class="fas fa-chair"></i>座位选择</div>
+            <div id="seat-map-wrapper" style="width:100%;max-width:1100px;margin:0 auto;overflow-x:auto;">
+                <div id="seat-map" style="position:relative;width:100%;max-width:1100px;min-width:800px;height:670px;background:#f8fafc;border-radius:18px;box-shadow:0 2px 12px #aaa2;margin:0 auto;">
+                </div>
+            </div>
+            <div id="seat-info" style="margin-top:18px;font-size:1.1rem;text-align:center;"></div>
+            <div style="margin-top:12px;font-size:0.9rem;color:#666;text-align:center;">
+                <p>💡 提示：餐桌按A区→B区→C区→D区→E区顺序编号，从1开始递增</p>
+                <p>蓝色表示空闲，红色表示已占用</p>
+                <p>餐桌编号规则：A区(a-1到a-28) → B区(b-1到b-28) → C区(c1-1到c1-21, c2-1到c2-30) → D区(d-1到d-15, d2-1到d2-21) → E区(e-1到e-5)</p>
+            </div>
+        `;
+        
+        // 生成餐桌数据
+        const allTables = generateAllTables();
+        
+        const seatMap = document.getElementById('seat-map');
+        seatMap.innerHTML = layoutData.map(area => `
+            <div class="${area.className} seat-block"
+                data-id="${area.id}"
+                style="
+                    position:absolute;
+                    width:${area.width}px;
+                    height:${area.height}px;
+                    top:${Number(area.top) || 0}px;
+                    left:${Number(area.left) || 0}px;
+                    background:${area.className === 'seating-area' ? '#ffd70033' : '#eee'};
+                    border-radius:12px;
+                    border:2px solid #ffd700;
+                    display:flex;align-items:center;justify-content:center;
+                    font-weight:600;
+                    font-size:1.1rem;
+                    cursor:${area.className === 'seating-area' ? 'pointer' : 'default'};
+                    opacity:${lockedSeats.includes(area.id) ? 0.5 : 1};
+                    pointer-events:${area.className === 'seating-area' ? 'auto' : 'none'};
+                "
+            >
+                ${area.name}
+                ${area.className === 'seating-area' ? `<div class="table-grid" style="position:absolute;top:10px;left:10px;width:${area.width-20}px;height:${area.height-20}px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;"></div>` : ''}
+            </div>
+        `).join('');
+
+        // 为每个座位区域添加餐桌
+        layoutData.forEach(area => {
+            if (area.className === 'seating-area') {
+                const areaPrefix = area.id.replace('zone-', '');
+                const areaTables = allTables.filter(table => table.id.startsWith(areaPrefix));
+                const areaElement = seatMap.querySelector(`[data-id="${area.id}"]`);
+                const tableGrid = areaElement.querySelector('.table-grid');
+                
+                // 根据区域调整网格布局
+                if (area.id === 'zone-e') {
+                    tableGrid.style.display = 'flex';
+                    tableGrid.style.justifyContent = 'space-around';
+                    tableGrid.style.alignItems = 'center';
+                    tableGrid.style.gridTemplateColumns = 'none';
+                } else if (area.id.startsWith('zone-c') || area.id.startsWith('zone-d')) {
+                    tableGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                } else {
+                    tableGrid.style.gridTemplateColumns = 'repeat(4, 1fr)';
+                }
+                
+                areaTables.forEach(table => {
+                    const tableElement = document.createElement('div');
+                    tableElement.className = `table-item status-${table.status}`;
+                    tableElement.dataset.id = table.id;
+                    tableElement.title = `${table.number} (${table.capacity}人)`;
+                    tableElement.style.cssText = `
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 4px;
+                        cursor: pointer;
+                        transition: all 0.25s;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                        background: ${table.status === 'free' ? '#0f28cd' : '#e7190a'};
+                        ${selectedSeatId === table.id ? 'border: 2px solid #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.8);' : ''}
+                    `;
+                    
+                    tableElement.addEventListener('click', () => {
+                        selectTable(table);
+                    });
+                    
+                    tableGrid.appendChild(tableElement);
+                });
+            }
+        });
+
+        // 显示当前选择
+        if (selectedSeatId) {
+            const selectedTable = allTables.find(table => table.id === selectedSeatId);
+            if (selectedTable) {
+                document.getElementById('seat-info').innerHTML = `已选择：<b>${selectedTable.number}</b> (系统编号: ${selectedTable.tableId})`;
+            } else {
+                document.getElementById('seat-info').innerHTML = `已选择：<b>${layoutData.find(a => a.id === selectedSeatId).name}</b>`;
+            }
+        } else {
+            document.getElementById('seat-info').innerHTML = `<span style="color:#888;">请选择餐桌</span>`;
+        }
+    }
+
+    // 生成所有餐桌数据
+    function generateAllTables() {
+        const allTables = [];
+        let tableCounter = 1; // 全局餐桌计数器，从1开始递增
+        
+        layoutData.forEach(area => {
+            if (area.className === 'seating-area') {
+                const areaPrefix = area.id.replace('zone-', '');
+                let tableCount;
+                
+                // 根据区域确定餐桌数量
+                if (area.id === 'zone-a' || area.id === 'zone-b') {
+                    tableCount = 28;
+                } else if (area.id === 'zone-c1') {
+                    tableCount = 21;
+                } else if (area.id === 'zone-c2') {
+                    tableCount = 30;
+                } else if (area.id === 'zone-d') {
+                    tableCount = 15;
+                } else if (area.id === 'zone-d2') {
+                    tableCount = 21;
+                } else if (area.id === 'zone-e') {
+                    tableCount = 5;
+                } else {
+                    tableCount = 10; // 默认值
+                }
+                
+                // 为当前区域生成餐桌
+                for (let i = 1; i <= tableCount; i++) {
+                    const status = Math.random() > 0.5 ? 'free' : 'occupied';
+                    const table = {
+                        id: `${areaPrefix}-${i}`,
+                        number: `${areaPrefix}-${i}`,
+                        capacity: 4,
+                        status: status,
+                        tableId: tableCounter // 全局递增的tableId，用于订单
+                    };
+                    
+                    allTables.push(table);
+                    tableCounter++;
+                }
+            }
+        });
+        
+        return allTables;
+    }
+
+    // 选择餐桌
+    function selectTable(table) {
+        if (selectedSeatId === table.id) {
+            // 取消选择
+            selectedSeatId = null;
+            localStorage.removeItem('selectedSeatId');
+            localStorage.removeItem('tableId');
+        } else {
+            selectedSeatId = table.id;
+            localStorage.setItem('selectedSeatId', table.id);
+            localStorage.setItem('tableId', table.tableId); // 存储用于订单的tableId
+        }
+        
+        // 更新选中状态的视觉反馈，而不是重新渲染整个页面
+        updateTableSelection();
+    }
+
+    // 更新餐桌选中状态的视觉反馈
+    function updateTableSelection() {
+        const allTableElements = document.querySelectorAll('.table-item');
+        allTableElements.forEach(element => {
+            const tableId = element.dataset.id;
+            if (tableId === selectedSeatId) {
+                element.style.border = '2px solid #ffd700';
+                element.style.boxShadow = '0 0 15px rgba(255,215,0,0.8)';
+            } else {
+                element.style.border = 'none';
+                element.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+            }
+        });
+        
+        // 更新座位信息显示
+        const seatInfo = document.getElementById('seat-info');
+        if (selectedSeatId) {
+            // 从餐桌ID解析信息，避免重新生成数据
+            const [areaPrefix, tableNumber] = selectedSeatId.split('-');
+            const tableId = parseInt(localStorage.getItem('tableId') || '0');
+            seatInfo.innerHTML = `已选择：<b>${selectedSeatId}</b> (系统编号: ${tableId})`;
+        } else {
+            seatInfo.innerHTML = `<span style="color:#888;">请选择餐桌</span>`;
+        }
+    }
+
+    // 4. AI客服
+    function renderAI(content) {
+        content.innerHTML = `
+            <div class="section-title"><i class="fas fa-robot"></i>AI客服</div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input-bar">
+                    <input class="chat-input" id="chat-input" placeholder="请输入您的问题..." />
+                    <button class="chat-send-btn" id="chat-send-btn">发送</button>
+                </div>
+            </div>
+        `;
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('chat-send-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        sendBtn.onclick = function() {
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+            appendChatMsg('user', msg);
+            chatInput.value = '';
+            sendBtn.disabled = true;
+            fetch(`${API_BASE}/ai/recommend`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userPrompt: msg })
+            })
+                .then(async res => {
+                    // 尝试先用json解析，失败则用text
+                    try {
+                        return await res.json();
+                    } catch (e) {
+                        return { data: await res.text() };
+                    }
+                })
+                .then(data => {
+                    console.log('AI接口返回:', data);
+                    streamAppendChatMsg('ai', data.data || data.message || data.result || 'AI服务暂不可用');
+                    sendBtn.disabled = false; // AI回复后解禁按钮
+                })
+                .catch(() => {
+                    appendChatMsg('ai', 'AI服务暂不可用');
+                    sendBtn.disabled = false; // 出错也解禁按钮
+                });
+        }
+        function appendChatMsg(role, text) {
+            // 去除markdown加粗
+            let cleanText = text.replace(/\*\*/g, '');
+            // 换行转为<br>
+            cleanText = cleanText.replace(/\r?\n/g, '<br>');
+            const div = document.createElement('div');
+            div.style.margin = '8px 0';
+            div.style.textAlign = role === 'user' ? 'right' : 'left';
+            div.innerHTML = `<span style="display:inline-block;padding:12px 20px;border-radius:16px;background:${role==='user'?'#ffd700':'#eee'};color:${role==='user'?'#b21f1f':'#333'};max-width:70%;word-break:break-all;">${cleanText}</span>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        function streamAppendChatMsg(role, text) {
+            let cleanText = text.replace(/\*\*/g, '');
+            cleanText = cleanText.replace(/\r?\n/g, '<br>');
+            const div = document.createElement('div');
+            div.style.margin = '8px 0';
+            div.style.textAlign = role === 'user' ? 'right' : 'left';
+            let i = 0;
+            let html = '';
+            function typeWriter() {
+                if (i < cleanText.length) {
+                    if (cleanText.slice(i, i+4) === '<br>') {
+                        html += '<br>';
+                        i += 4;
+                    } else {
+                        html += cleanText[i];
+                        i++;
+                    }
+                    div.innerHTML = `<span style="display:inline-block;padding:12px 20px;border-radius:16px;background:${role==='user'?'#ffd700':'#eee'};color:${role==='user'?'#b21f1f':'#333'};max-width:70%;word-break:break-all;">${html}</span>`;
+                    if (!div.parentNode) chatMessages.appendChild(div);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    setTimeout(typeWriter, 18);
+                }
+            }
+            typeWriter();
+        }
+    }
+
+    // 5. 购物车
+    function renderCart(content) {
+        cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        content.innerHTML = `<div class="section-title"><i class="fas fa-shopping-cart"></i>购物车</div>`;
+        if (!cart.length) {
+            content.innerHTML += `<div style="color:#aaa;text-align:center;padding:60px 0;">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="60" rx="55" ry="40" fill="#ffd70022"/><rect x="30" y="60" width="60" height="30" rx="10" fill="#b21f1f18"/><rect x="40" y="40" width="40" height="30" rx="8" fill="#1a2a6c13"/></svg><br>购物车为空</div>`;
+            return;
+        }
+        content.innerHTML += `<div class="cart-list">${cart.map((item, idx) => `
+            <div class="cart-item">
+                <div class="cart-item-info">
+                    <img src="${getImageUrl(item.dishpicture)}" class="cart-item-img">
+                    <span class="cart-item-name">${item.dishname}</span>
+                    <span class="cart-item-sauces" style="color:#888;font-size:0.95em;">${item.sauces && item.sauces.length ? ' 小料: ' + item.sauces.join('、') : ''}</span>
+                </div>
+                <div>
+                    <span>¥${item.dishprice}</span>
+                    <span class="cart-item-count">x${item.count}</span>
+                    <button class="cart-item-sauces-btn" data-idx="${idx}" title="选择小料">+</button>
+                    <button class="cart-item-remove" data-idx="${idx}"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `).join('')}</div>
+        <div class="order-actions"><button class="order-btn" id="to-order-btn">生成订单</button></div>`;
+        content.querySelectorAll('.cart-item-remove').forEach(btn => {
+            btn.onclick = function() {
+                const idx = parseInt(this.getAttribute('data-idx'));
+                cart.splice(idx, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                renderCart(content);
+            };
+        });
+        document.getElementById('to-order-btn').onclick = function() {
+            currentSection = 'order';
+            renderSection();
+        };
+        // 绑定小料选择按钮
+        content.querySelectorAll('.cart-item-sauces-btn').forEach(btn => {
+            btn.onclick = function() {
+                const idx = parseInt(this.getAttribute('data-idx'));
+                showDishDetailModal(cart[idx], idx);
+            };
+        });
+    }
+
+    // 6. 生成订单
+    function renderOrder(content) {
+        cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        if (!cart.length) {
+            content.innerHTML = `<div class="section-title"><i class="fas fa-file-invoice"></i>生成订单</div><div style="color:#aaa;text-align:center;padding:60px 0;">购物车为空，无法生成订单</div>`;
+            return;
+        }
+        const total = cart.reduce((sum, item) => sum + item.dishprice * item.count, 0);
+        const now = new Date();
+        const orderTime = now.toLocaleString();
+        content.innerHTML = `<div class="section-title"><i class="fas fa-file-invoice"></i>生成订单</div>
+            <div class="order-summary">
+                <div>下单时间：${orderTime}</div>
+                <div>总金额：<b>¥${total.toFixed(2)}</b></div>
+            </div>
+            <div class="order-list">${cart.map(item => `
+                <div class="order-item">
+                    <div>${item.dishname}（${item.dishcomment || ''}） x${item.count}</div>
+                    <div>¥${(item.dishprice * item.count).toFixed(2)}</div>
+                </div>
+            `).join('')}</div>
+            <div class="order-actions">
+                <button class="order-btn" id="submit-order-btn">确认下单</button>
+            </div>`;
+        document.getElementById('submit-order-btn').onclick = function() {
+            this.disabled = true;
+            // 获取用户id和桌号
+            const userId = localStorage.getItem('userId');
+            const tableId = localStorage.getItem('tableId');
+            
+            // 检查是否选择了餐桌
+            if (!tableId) {
+                alert('请先选择餐桌！');
+                this.disabled = false;
+                return;
+            }
+            
+            // disheslist为菜品id数组，重复出现表示数量
+            const disheslist = cart.flatMap(item => Array(item.count).fill(item.dishid));
+            const orderComment = cart.map(item => {
+                if (item.sauces && item.sauces.length) {
+                    return `${item.dishname}：${item.sauces.join('、')}`;
+                }
+                return '';
+            }).filter(Boolean).join('；');
+            
+            fetch(`${API_BASE}/order/add`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userid: userId,
+                    tableid: parseInt(tableId), // 确保是数字类型
+                    disheslist: disheslist,
+                    paymoney: total,
+                    ordertime: now.toISOString(),
+                    orderComment // 新增
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200 && data.data && data.data.orderid) {
+                    renderPay(content, data.data.orderid, total);
+                } else {
+                    alert('下单失败，请重试');
+                    this.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert('下单失败，请重试');
+                this.disabled = false;
+            });
+        };
+    }
+    // 7. 支付界面
+    function renderPay(content, orderid, total) {
+        content.innerHTML = `<div class="section-title"><i class="fas fa-credit-card"></i>支付订单</div>
+            <div class="order-summary">
+                <div>订单号：${orderid}</div>
+                <div>应付金额：<b>¥${total.toFixed(2)}</b></div>
+            </div>
+            <div class="order-actions">
+                <button class="order-btn" id="pay-btn">立即支付</button>
+            </div>`;
+        document.getElementById('pay-btn').onclick = function() {
+            this.disabled = true;
+            fetch(`${API_BASE}/order/pay`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderID: orderid, status: 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200 && data.data) {
+                    content.innerHTML = `<div class="pay-success">
+                        <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="38" stroke="#2e7d32" stroke-width="4" fill="#e8f5e9"/><path d="M24 42l12 12 20-24" stroke="#2e7d32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><br>支付成功！</div>`;
+                    localStorage.removeItem('cart');
+                    // 释放座位并刷新座位区
+                    localStorage.removeItem('selectedSeatId');
+                    localStorage.removeItem('tableId');
+                    // 立即刷新座位区
+                    setTimeout(() => {
+                        if (currentSection === 'seat') {
+                            // 清除选中状态并重新渲染
+                            selectedSeatId = null;
+                            updateTableSelection();
+                        }
+                    }, 300);
+                } else {
+                    alert('支付失败，请重试');
+                    this.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert('支付失败，请重试');
+                this.disabled = false;
+            });
+        };
+    }
+    // 个人中心弹窗逻辑
+    function fetchUserInfo() {
+        const userId = localStorage.getItem('userId');
+        if (!userId) return;
+        fetch(`${API_BASE}/user/get/login?id=${userId}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.code === 200 && data.data) {
+              const user = data.data;
+              document.getElementById('user-avatar').innerText = (user.Username || user.username || 'U')[0];
+              document.getElementById('user-name').innerText = user.Username || user.username || '未登录';
+              document.getElementById('user-center-info').innerHTML = `
+                <div style="text-align:center;">
+                  <div class="user-avatar" style="margin:0 auto 8px auto;">${(user.Username || user.username || 'U')[0]}</div>
+                  <div style="font-size:1.2rem;font-weight:600;">${user.Username || user.username}</div>
+                  <div style="color:#888;">账号：${user.Useraccount || user.useraccount}</div>
+                  <div style="color:#888;">性别：${user.Usersex || user.usersex}</div>
+                  <div style="color:#888;">年龄：${user.Userage || user.userage}</div>
+                  <div style="color:#888;">角色：${user.Userrole || user.userrole}</div>
+                </div>
+              `;
+            }
+          });
+        fetch(`${API_BASE}/user/orders?id=${userId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `id=${encodeURIComponent(userId)}`
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.code === 200 && Array.isArray(data.data)) {
+              const ordersToShow = data.data.slice(0, 8);
+              document.getElementById('user-center-orders').innerHTML = `
+                <div style="margin-top:18px;font-weight:600;">历史订单：</div>
+                <ul style="max-height:180px;overflow:auto;padding-left:18px;">
+                  ${ordersToShow.map(o => `<li>订单号:${o.orderid} 金额:¥${o.paymoney} 时间:${o.ordertime}</li>`).join('')}
+                </ul>
+              `;
+              const sum = data.data.reduce((s, o) => s + (o.paymoney || 0), 0);
+              document.getElementById('user-center-sum').innerHTML = `<div style="margin-top:12px;">累计消费：<b style="color:#b21f1f;">¥${sum.toFixed(2)}</b></div>`;
+            }
+          });
+    }
+    document.getElementById('user-center-btn').onclick = function() {
+        currentSection = 'usercenter';
+        renderSection();
+    };
+    document.getElementById('close-user-center').onclick = function() {
+        document.getElementById('user-center-modal').style.display = 'none';
+    };
+    // 营养分析按钮逻辑
+    document.getElementById('float-nutrition-btn').onclick = function() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        if (!cart.length) {
+            document.getElementById('nutrition-result').innerHTML = '<div style="color:#b21f1f;">购物车为空，无法分析</div>';
+            document.getElementById('nutrition-modal').style.display = 'block';
+            return;
+        }
+        document.getElementById('nutrition-result').innerHTML = '<div style="color:#888;">分析中...</div>';
+        document.getElementById('nutrition-modal').style.display = 'block';
+        // 只传菜名和评论
+        const dishComments = cart.map(d => `${d.dishname}${d.dishcomment ? '（' + d.dishcomment + '）' : ''}`);
+        fetch(`${API_BASE}/ai/nutrution`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dishComments })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('nutrition-result').innerHTML = `<div style="color:#2e7d32;">${data.data || '暂无分析结果'}</div>`;
+        })
+        .catch(() => {
+            document.getElementById('nutrition-result').innerHTML = '<div style="color:#b21f1f;">分析失败，请稍后重试</div>';
+        });
+    };
+    document.getElementById('close-nutrition').onclick = function() {
+        document.getElementById('nutrition-modal').style.display = 'none';
+    };
+    function getImageUrl(dishPicture) {
+        if (!dishPicture) return 'https://via.placeholder.com/300x200?text=No+Image';
+        let clean = dishPicture.replace(/^"+|"+$/g, '').replace(/^'+|'+$/g, '');
+        const filename = clean.split(/[/\\]/).pop();
+        return 'http://localhost:8101/api/images/' + filename;
+    }
+
+    function showDishDetailModal(dish, cartIdx) {
+        const modal = document.getElementById('dish-detail-modal');
+        const info = document.getElementById('dish-detail-info');
+        info.innerHTML = `
+            <h3>${dish.dishname}</h3>
+            <p>价格：¥${dish.dishprice}</p>
+            <p>详情：${dish.dishcomment || ''}</p>
+            <p>销售状态：${dish.dishstatus === 1 ? '供应中' : '停售'}</p>
+        `;
+        // 恢复小料选择（如果已选）
+        document.querySelectorAll('#dish-sauces input[type=checkbox]').forEach(cb => {
+            cb.checked = dish.sauces && dish.sauces.includes(cb.value);
+        });
+        modal.style.display = 'flex';
+        document.getElementById('add-to-cart-btn').onclick = function() {
+            // 获取小料
+            const sauces = Array.from(document.querySelectorAll('#dish-sauces input[type=checkbox]:checked')).map(cb => cb.value);
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cartIdx !== undefined) {
+                cart[cartIdx].sauces = sauces;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                renderCart(document.getElementById('main-content'));
+            }
+            modal.style.display = 'none';
+        };
+        document.getElementById('close-dish-detail').onclick = function() {
+            modal.style.display = 'none';
+        };
+    }
+
+    function renderUserCenter(content) {
+        // 获取用户信息
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+        // Tab切换
+        let currentTab = 'orders'; // 'orders' or 'edit'
+        content.innerHTML = `
+            <div class="user-info-card">
+                <div class="user-avatar-big">${(userInfo.Username || userInfo.username || 'U')[0]}</div>
+                <div class="user-info-list">
+                    <div><b>昵称：</b>${userInfo.Username || userInfo.username || ''}</div>
+                    <div><b>账号：</b>${userInfo.Useraccount || userInfo.useraccount || ''}</div>
+                    <div><b>性别：</b>${userInfo.Usersex || userInfo.usersex || ''}</div>
+                    <div><b>年龄：</b>${userInfo.Userage || userInfo.userage || ''}</div>
+                    <div><b>角色：</b>${userInfo.Userrole || userInfo.userrole || ''}</div>
+                </div>
+            </div>
+            <div class="user-center-tabs">
+                <button class="user-center-tab-btn" data-tab="orders">历史订单</button>
+                <button class="user-center-tab-btn" data-tab="edit">修改个人信息</button>
+            </div>
+            <div id="user-center-tab-content"></div>
+        `;
+        // 默认渲染历史订单
+        renderUserOrders();
+
+        // Tab切换
+        content.querySelectorAll('.user-center-tab-btn').forEach(btn => {
+            btn.onclick = function() {
+                currentTab = this.getAttribute('data-tab');
+                content.querySelectorAll('.user-center-tab-btn').forEach(b=>b.classList.remove('active'));
+                this.classList.add('active');
+                if (currentTab === 'orders') renderUserOrders();
+                else renderUserEdit();
+            };
+        });
+
+        function renderUserOrders() {
+            const userId = JSON.parse(localStorage.getItem('userInfo') || '{}').userid || localStorage.getItem('userId');
+            document.getElementById('user-center-tab-content').innerHTML = '<div style="color:#888;text-align:center;padding:40px 0;">加载中...</div>';
+            fetch(`${API_BASE}/user/orders?id=${userId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${encodeURIComponent(userId)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200 && Array.isArray(data.data)) {
+                    const ordersToShow = data.data.slice(0, 8);
+                    document.getElementById('user-center-tab-content').innerHTML = `
+                        <div style="margin-top:8px;font-weight:600;">历史订单：</div>
+                        <ul style="max-height:220px;overflow:auto;padding-left:18px;">
+                          ${ordersToShow.map(o => `<li>订单号:${o.orderid} 金额:¥${o.paymoney} 时间:${o.ordertime}</li>`).join('')}
+                        </ul>
+                    `;
+                } else {
+                    document.getElementById('user-center-tab-content').innerHTML = '<div style="color:#aaa;text-align:center;padding:40px 0;">暂无历史订单</div>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('user-center-tab-content').innerHTML = '<div style="color:#b21f1f;text-align:center;padding:40px 0;">加载失败，请稍后重试</div>';
+            });
+        }
+        function renderUserEdit() {
+            const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+            const userId = userInfo.Userid || userInfo.userid || localStorage.getItem('userId');
+            document.getElementById('user-center-tab-content').innerHTML = `
+                <form id="user-edit-form" style="display:flex;flex-direction:column;gap:18px;max-width:340px;margin:0 auto;">
+                    <label>用户名：<input name="Username" value="${userInfo.Username || ''}" required style="padding:8px 12px;border-radius:8px;border:1.5px solid #ffd700;"></label>
+                    <label>密码：<input name="Userpassword" type="password" value="" placeholder="如需修改请填写" style="padding:8px 12px;border-radius:8px;border:1.5px solid #ffd700;"></label>
+                    <label>性别：<input name="Usersex" value="${userInfo.Usersex || ''}" style="padding:8px 12px;border-radius:8px;border:1.5px solid #ffd700;"></label>
+                    <label>年龄：<input name="Userage" type="number" value="${userInfo.Userage || ''}" style="padding:8px 12px;border-radius:8px;border:1.5px solid #ffd700;"></label>
+                    <button type="submit" style="background:linear-gradient(90deg,#ffd700 60%,#ffb347 100%);color:#fff;border:none;border-radius:12px;padding:10px 0;font-weight:bold;font-size:1.1rem;box-shadow:0 2px 8px #ffd70022;cursor:pointer;">提交</button>
+                </form>
+                <div id="user-edit-msg" style="margin-top:10px;color:#b21f1f;"></div>
+            `;
+            document.getElementById('user-edit-form').onsubmit = function(e) {
+                e.preventDefault();
+                const form = e.target;
+                const payload = {
+                    userid: userId,
+                    username: form.Username.value.trim(),
+                    userpassword: form.Userpassword.value.trim(),
+                    usersex: form.Usersex.value.trim(),
+                    userage: parseInt(form.Userage.value, 10) || 0
+                };
+                fetch('http://localhost:8101/api/user/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    credentials: 'include'
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.code === 200 && data.data) {
+                        userInfo.username = payload.username;
+                        if(payload.userpassword) userInfo.userpassword = payload.userpassword;
+                        userInfo.usersex = payload.usersex;
+                        userInfo.userage = payload.userage;
+                        localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                        document.getElementById('user-edit-msg').innerText = '修改成功！';
+                        // 刷新个人中心页面信息
+                        setTimeout(() => {
+                            renderUserCenter(document.getElementById('main-content'));
+                        }, 800);
+                    } else {
+                        document.getElementById('user-edit-msg').innerText = '修改失败：' + (data.message || data.errorMsg || '');
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('user-edit-msg').innerText = '请求失败，请稍后重试';
+                });
+            };
+        }
+    }
+    </script>
+</body>
+</html>

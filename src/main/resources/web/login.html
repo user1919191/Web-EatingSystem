@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食品鉴 - 点餐系统登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #43e97b, #ffd700, #ffb6ec, #ff5252, #1a2a6c);
+            background-size: 400% 400%;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        /* 动态背景效果 */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 美食粒子漂浮效果 */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .food-particle {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0; /* 初始透明 */
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            animation: orbitAnimation linear infinite;
+            transform-origin: center;
+            transition: opacity 0.5s ease;
+            /* 添加默认值 */
+            --start-x: 0;
+            --start-y: 0;
+            --point1-x: 0.2;
+            --point1-y: 0.2;
+            --start-opacity: 0.1;
+            --point1-scale: 1;
+            --mid-opacity: 0.5;
+            --point2-x: 0.4;
+            --point2-y: 0.4;
+            --point2-scale: 0.8;
+            --point3-x: 0.6;
+            --point3-y: 0.6;
+            --point3-scale: 0.7;
+            --end-x: 1;
+            --end-y: 1;
+            --end-opacity: 0;
+        }
+
+        @keyframes orbitAnimation {
+            0% {
+                transform: 
+                    translate(calc(100vw * var(--start-x)), calc(100vh * var(--start-y)))
+                    scale(1) rotate(0deg);
+                opacity: var(--start-opacity);
+            }
+            25% {
+                transform: 
+                    translate(calc(100vw * var(--point1-x)), calc(100vh * var(--point1-y)))
+                    scale(var(--point1-scale)) rotate(360deg);
+                opacity: var(--mid-opacity);
+            }
+            50% {
+                transform: 
+                    translate(calc(100vw * var(--point2-x)), calc(100vh * var(--point2-y)))
+                    scale(var(--point2-scale)) rotate(720deg);
+                opacity: var(--mid-opacity);
+            }
+            75% {
+                transform: 
+                    translate(calc(100vw * var(--point3-x)), calc(100vh * var(--point3-y)))
+                    scale(var(--point3-scale)) rotate(1080deg);
+                opacity: var(--mid-opacity);
+            }
+            100% {
+                transform: 
+                    translate(calc(100vw * var(--end-x)), calc(100vh * var(--end-y)))
+                    scale(1) rotate(1440deg);
+                opacity: var(--end-opacity);
+            }
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: rgba(30, 30, 50, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            z-index: 10;
+            animation: containerEnter 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes containerEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 登录表单区域 */
+        .form-section {
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: logoPulse 4s ease-in-out infinite;
+        }
+
+        .logo span {
+            font-size: 38px;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .logo p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            margin-top: 10px;
+            letter-spacing: 3px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 24px;
+            color: #fff;
+            position: relative;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        h2::after {
+            content: "";
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, #ffd700, #ff8c00);
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            animation: linePulse 2s infinite ease-in-out;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes linePulse {
+            0%, 100% { width: 60px; opacity: 1; }
+            50% { width: 80px; opacity: 0.8; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+            animation: formGroupEnter 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        @keyframes formGroupEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .ipt {
+            width: 100%;
+            padding: 15px 45px 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ipt:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+        }
+
+        .ipt::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .icon {
+            position: absolute;
+            right: 20px;
+            top: 45px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .icon:hover {
+            color: #ffd700;
+            transform: scale(1.1);
+        }
+
+        .error-message {
+            color: #ffdb00;
+            font-size: 14px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: inline-block;
+            background: rgba(200, 0, 0, 0.3);
+            border-left: 3px solid #ff5252;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+            animation: errorPulse 1.5s infinite;
+        }
+
+        @keyframes errorPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            animation: btnEnter 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        @keyframes btnEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+        }
+
+        #loginBtn {
+            background: linear-gradient(to right, #ffd700, #ff8c00);
+            color: #4a0b0b;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        #loginBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #ff9d00, #ffdb4d);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        #loginBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.6);
+        }
+
+        #loginBtn:hover::before {
+            opacity: 1;
+        }
+
+        #loginBtn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        #resetBtn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        #resetBtn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* 链接样式 */
+        .register-link {
+            text-align: center;
+            margin: 25px 0;
+            animation: linkEnter 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes linkEnter {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .register-link p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.5px;
+        }
+
+        .register-link a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .register-link a::after {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -3px;
+            left: 0;
+            background: #ffd700;
+            transition: width 0.4s;
+        }
+
+        .register-link a:hover::after {
+            width: 100%;
+        }
+
+        /* 底部样式 */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-bottom: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            animation: footerEnter 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes footerEnter {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .heart {
+            color: #ff5252;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .food-icons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 26px;
+            opacity: 0.8;
+            animation: foodIconsFloat 8s infinite ease-in-out;
+        }
+
+        @keyframes foodIconsFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 延迟动画 */
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .register-link { animation-delay: 0.4s; }
+        .btn-group { animation-delay: 0.3s; }
+        .footer { animation-delay: 0.5s; }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .form-section {
+                padding: 35px;
+            }
+            
+            .logo span {
+                font-size: 32px;
+            }
+            
+            h2 {
+                font-size: 21px;
+            }
+            
+            .ipt {
+                padding: 14px 40px 14px 15px;
+                font-size: 15px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 15px;
+            }
+            
+            .icon {
+                font-size: 16px;
+                right: 15px;
+                top: 43px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 美食粒子效果容器 -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="login-container">
+        <!-- 添加装饰性食品图标 -->
+        <div class="food-icons">
+            <span>🍔</span>
+            <span>🍕</span>
+            <span>🍣</span>
+        </div>
+        
+        <!-- 表单部分 -->
+        <div class="form-section">
+            <div class="logo">
+                <span>美食品鉴</span>
+            </div>
+            
+            <h2>欢迎登录点餐系统</h2>
+            
+            <form id="loginForm" >
+                <!-- 账号输入 -->
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input class="ipt" type="text" id="usernameInput" name="username" placeholder="请输入您的用户名" onblur="checkUsername()">
+                    <span class="icon">👤</span>
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <!-- 密码输入 -->
+                <div class="form-group">
+                    <label>密码</label>
+                    <input class="ipt" type="password" id="userPwdInput" name="userPwd" placeholder="请输入您的密码" onblur="checkUserPwd()">
+                    <span class="icon" id="passwordToggle">🔒</span>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <!-- 注册链接 -->
+                <div class="register-link">
+                    <p>还没有账号？<a href="regist.html">立即注册</a></p>
+                </div>
+
+                <!-- 按钮组 -->
+                <div class="btn-group">
+                    <button type="button" id="loginBtn">登录系统</button>
+                    <button type="reset" id="resetBtn">重置</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 慢速轨道随机的美食粒子效果
+        function createFoodParticles() {
+            const container = document.getElementById('particles');
+            container.innerHTML = ''; // 清除旧粒子
+            const particleCount = 12; // 减少粒子数量增加分散感
+            
+            // 美食表情数组
+            const foodEmojis = ['🍔', '🍕', '🍣', '🍦', '🍩', '🍗', '🥐', '🥗', '🍝', '🍤', '🍜', '🍚', '🍥', '🥞', '🍪'];
+            
+            // 创建多个粒子组，使其更加分散
+            const createParticleGroup = (offsetX, offsetY, groupSize) => {
+                for (let i = 0; i < groupSize; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('food-particle');
+                    
+                    const randomEmoji = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+                    particle.textContent = randomEmoji;
+                    
+                    // 设置轨道随机参数
+                    setParticleParams(particle, offsetX, offsetY);
+                    
+                    // 随机大小 (22px - 42px)
+                    const size = Math.random() * 20 + 22;
+                    particle.style.fontSize = `${size}px`;
+                    
+                    // 大幅减慢速度 (40-60秒)
+                    const duration = Math.random() * 20 + 40;
+                    particle.style.animationDuration = `${duration}s`;
+                    
+                    // 随机延迟 (0-10秒)
+                    const delay = Math.random() * 5;
+                    particle.style.animationDelay = `-${delay}s`;
+                    
+                    // 随机淡入
+                    setTimeout(() => {
+                        particle.style.opacity = '0.7';
+                    }, delay * 100);
+                    
+                    container.appendChild(particle);
+                }
+            }
+            
+            // 创建多个分散的粒子组
+            createParticleGroup(0, 0, 3); // 中心区域
+            createParticleGroup(0.3, 0.2, 2); // 右上
+            createParticleGroup(-0.3, 0.1, 2); // 左上
+            createParticleGroup(0.15, -0.25, 2); // 右下
+            createParticleGroup(-0.2, -0.15, 2); // 左下
+            createParticleGroup(0, 0.25, 1); // 底部
+        }
+        
+        // 生成随机的轨道参数
+        function setParticleParams(particle, offsetX = 0, offsetY = 0) {
+            // 生成随机轨道点 (均匀分布在屏幕范围内)
+            const generatePoint = (offsetX, offsetY) => {
+                return {
+                    x: Math.max(0.1, Math.min(0.9, 0.4 + (Math.random() - 0.5) * 0.8 + offsetX)),
+                    y: Math.max(0.1, Math.min(0.9, 0.4 + (Math.random() - 0.5) * 0.8 + offsetY))
+                };
+            }
+            
+            // 使用偏移量创建更分散的点
+            const start = generatePoint(offsetX, offsetY);
+            const point1 = generatePoint(offsetX, offsetY);
+            const point2 = generatePoint(offsetX, offsetY);
+            const point3 = generatePoint(offsetX, offsetY);
+            const end = generatePoint(offsetX, offsetY);
+            
+            // 生成随机的透明度和缩放值
+            const startOpacity = Math.random() * 0.4 + 0.1;
+            const midOpacity = 0.5 + Math.random() * 0.3;
+            const endOpacity = Math.random() * 0.4 + 0.1;
+            
+            const point1Scale = 0.7 + Math.random() * 0.4;
+            const point2Scale = 0.5 + Math.random() * 0.5;
+            const point3Scale = 0.8 + Math.random() * 0.3;
+            
+            // 设置CSS变量
+            particle.style.setProperty('--start-x', start.x);
+            particle.style.setProperty('--start-y', start.y);
+            particle.style.setProperty('--point1-x', point1.x);
+            particle.style.setProperty('--point1-y', point1.y);
+            particle.style.setProperty('--point2-x', point2.x);
+            particle.style.setProperty('--point2-y', point2.y);
+            particle.style.setProperty('--point3-x', point3.x);
+            particle.style.setProperty('--point3-y', point3.y);
+            particle.style.setProperty('--end-x', end.x);
+            particle.style.setProperty('--end-y', end.y);
+            particle.style.setProperty('--start-opacity', startOpacity);
+            particle.style.setProperty('--mid-opacity', midOpacity);
+            particle.style.setProperty('--end-opacity', endOpacity);
+            particle.style.setProperty('--point1-scale', point1Scale);
+            particle.style.setProperty('--point2-scale', point2Scale);
+            particle.style.setProperty('--point3-scale', point3Scale);
+        }
+        
+        // 页面加载完成后创建美食粒子
+        createFoodParticles();
+        
+        // 每40秒更新一次粒子
+        setInterval(createFoodParticles, 30000);
+        
+        // 校验用户名
+        function checkUsername() {
+            var usernameReg = /^[a-zA-Z0-9]{4,20}$/;
+            var usernameInput = document.getElementById("usernameInput");
+            var username = usernameInput.value;
+            var usernameMsg = document.getElementById("usernameError");
+            if (!usernameReg.test(username)) {
+                usernameMsg.innerText = "账号格式有误（4-20位字母数字）";
+                animateError(usernameInput);
+                return false;
+            }
+            usernameMsg.innerText = "";
+            removeErrorAnimation(usernameInput);
+            return true;
+        }
+
+        // 错误动画
+        function animateError(element) {
+            element.classList.remove('shake-animation');
+            void element.offsetWidth; // 触发重绘
+            element.classList.add('shake-animation');
+            
+            // 创建error-input类动画
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+                .shake-animation {
+                    animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+                    border-color: #ff5252 !important;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 动画结束后移除类
+            setTimeout(() => {
+                element.classList.remove('shake-animation');
+            }, 600);
+        }
+        
+        // 移除错误动画
+        function removeErrorAnimation(element) {
+            element.classList.remove('shake-animation');
+        }
+        
+        // 密码验证
+        function checkUserPwd() {
+            var userPwdReg = /^[A-Za-z0-9]{8,20}$/;
+            var userPwdInput = document.getElementById("userPwdInput");
+            var userPwd = userPwdInput.value;
+            var userPwdMsg = document.getElementById("passwordError");
+            if (!userPwdReg.test(userPwd)) {
+                userPwdMsg.innerText = "密码格式有误（8-20位字母数字）";
+                animateError(userPwdInput);
+                return false;
+            }
+            userPwdMsg.innerText = "";
+            removeErrorAnimation(userPwdInput);
+            return true;
+        }
+
+        // 重置按钮功能
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('usernameError').textContent = '';
+            document.getElementById('passwordError').textContent = '';
+            removeErrorAnimation(document.getElementById('usernameInput'));
+            removeErrorAnimation(document.getElementById('userPwdInput'));
+        });
+
+        // 回车键提交支持
+        document.getElementById('userPwdInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitLoginForm();
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', submitLoginForm);
+
+        // 提交登录表单
+        function submitLoginForm() {
+            if (!checkUsername() || !checkUserPwd()) {
+                // 错误提示动画
+                if (!document.getElementById('usernameInput').classList.contains('shake-animation')) {
+                    animateError(document.getElementById('usernameInput'));
+                }
+                if (!document.getElementById('userPwdInput').classList.contains('shake-animation')) {
+                    animateError(document.getElementById('userPwdInput'));
+                }
+                
+                // 提示消息
+                const errorMsg = document.createElement('div');
+                errorMsg.id = 'global-error-msg';
+                errorMsg.textContent = '请检查您的输入是否正确！';
+                errorMsg.style = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(200, 0, 0, 0.7);
+                    color: white;
+                    padding: 12px 25px;
+                    border-radius: 8px;
+                    z-index: 1000;
+                    font-weight: 500;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    backdrop-filter: blur(10px);
+                    animation: fadeInDown 0.5s ease-out;
+                `;
+                
+                document.body.appendChild(errorMsg);
+                
+                setTimeout(() => {
+                    errorMsg.style.animation = 'fadeOutUp 0.5s ease-in forwards';
+                    setTimeout(() => {
+                        document.body.removeChild(errorMsg);
+                    }, 500);
+                }, 3000);
+                
+                return;
+            }
+            
+            document.getElementById('loginBtn').innerHTML = '登录中 <span style="margin-left:5px">⏳</span>';
+            document.getElementById('loginBtn').disabled = true;
+            const userName = document.getElementById("usernameInput").value.trim();
+            const userPwd = document.getElementById("userPwdInput").value.trim();
+             
+            // 封装成JSON对象
+            const User = {
+                userAccount: userName,
+                password: userPwd
+            };
+
+            // 转换为JSON字符串
+            const userJson = JSON.stringify(User);
+
+            // 发送到后端
+            fetch("http://localhost:8101/api/user/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: userJson,
+                credentials: "include" // 关键
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("网络响应不正常");
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('后端返回数据:', data);
+                if (data.data && (data.data.userid || data.data.Userid)) {
+                    const userId = data.data.userid || data.data.Userid;
+                    const userRole = data.data.userrole || data.data.Userrole || '';
+                    
+                    // 保存用户信息到本地存储
+                    sessionStorage.setItem('userDTO', JSON.stringify(data.data));
+                    localStorage.setItem('userId', userId);
+                    localStorage.setItem('userInfo', JSON.stringify(data.data));
+                    
+                    document.getElementById('loginBtn').innerHTML = '登录成功! <span style="margin-left:5px">🎉</span>';
+                    
+                    setTimeout(() => {
+                        let successMsgText = '';
+                        let targetPage = '';
+                        
+                        // 根据用户角色决定跳转页面
+                        if (userRole === '管理员') {
+                            successMsgText = '登录成功！即将跳转至管理系统...';
+                            targetPage = 'main.html';
+                            
+                            // 更新管理员个人信息
+                            updateAdminInfo(data.data);
+                        } else {
+                            // 用户角色为空、空字符串或"用户"都跳转到点餐系统
+                            successMsgText = '登录成功！即将跳转至点餐系统...';
+                            targetPage = 'show.html';
+                        }
+                        
+                        const successMsg = document.createElement('div');
+                        successMsg.textContent = successMsgText;
+                        successMsg.style = `
+                            position: fixed;
+                            top: 20px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            background: rgba(0, 150, 0, 0.7);
+                            color: white;
+                            padding: 12px 25px;
+                            border-radius: 8px;
+                            z-index: 1000;
+                            font-weight: 500;
+                            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                            backdrop-filter: blur(10px);
+                            animation: fadeInDown 0.5s ease-out;
+                        `;
+                        document.body.appendChild(successMsg);
+                        
+                        setTimeout(() => {
+                            window.location.href = targetPage;
+                        }, 2000);
+                    }, 1000);
+                    
+                } else {
+                    document.getElementById('loginBtn').innerHTML = '重新登录';
+                    document.getElementById('loginBtn').disabled = false;
+                    
+                    // 显示错误提示
+                    const errorMsg = document.createElement('div');
+                    errorMsg.id = 'global-error-msg';
+                    errorMsg.textContent = `登录失败：${data.errorMsg || data.message || '请稍后重试'}`;
+                    errorMsg.style = `
+                        position: fixed;
+                        top: 20px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: rgba(200, 0, 0, 0.7);
+                        color: white;
+                        padding: 12px 25px;
+                        border-radius: 8px;
+                        z-index: 1000;
+                        font-weight: 500;
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                        backdrop-filter: blur(10px);
+                        animation: fadeInDown 0.5s ease-out;
+                    `;
+                    
+                    document.body.appendChild(errorMsg);
+                    
+                    setTimeout(() => {
+                        errorMsg.style.animation = 'fadeOutUp 0.5s ease-in forwards';
+                        setTimeout(() => {
+                            document.body.removeChild(errorMsg);
+                        }, 500);
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loginBtn').innerHTML = '重新登录';
+                document.getElementById('loginBtn').disabled = false;
+                console.error("提交出错:", error);
+                
+                // 显示错误提示
+                const errorMsg = document.createElement('div');
+                errorMsg.id = 'global-error-msg';
+                errorMsg.textContent = '网络连接失败，请稍后重试';
+                errorMsg.style = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(200, 0, 0, 0.7);
+                    color: white;
+                    padding: 12px 25px;
+                    border-radius: 8px;
+                    z-index: 1000;
+                    font-weight: 500;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    backdrop-filter: blur(10px);
+                    animation: fadeInDown 0.5s ease-out;
+                `;
+                
+                document.body.appendChild(errorMsg);
+                
+                setTimeout(() => {
+                    errorMsg.style.animation = 'fadeOutUp 0.5s ease-in forwards';
+                    setTimeout(() => {
+                        document.body.removeChild(errorMsg);
+                    }, 500);
+                }, 3000);
+            });
+        }
+        
+        // 添加全局动画
+        const globalStyle = document.createElement('style');
+        globalStyle.innerHTML = `
+            @keyframes fadeInDown {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, -20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate(-50%, 0);
+                }
+            }
+            @keyframes fadeOutUp {
+                from {
+                    opacity: 1;
+                    transform: translate(-50%, 0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translate(-50%, -20px);
+                }
+            }
+        `;
+        document.head.appendChild(globalStyle);
+        
+        // 更新管理员个人信息
+        function updateAdminInfo(userData) {
+            try {
+                // 将管理员信息保存到localStorage，供main.html页面使用
+                localStorage.setItem('adminInfo', JSON.stringify({
+                    username: userData.username || userData.Username || '管理员',
+                    userrole: userData.userrole || userData.Userrole || '管理员',
+                    userid: userData.userid || userData.Userid
+                }));
+                
+                console.log('管理员信息已保存到localStorage');
+            } catch (error) {
+                console.error('保存管理员信息时出错:', error);
+            }
+        }
+        
+        // 密码显隐功能
+        const passwordInput = document.getElementById('userPwdInput');
+        const passwordToggle = document.getElementById('passwordToggle');
+        
+        // 初始状态隐藏密码图标
+        passwordToggle.style.display = 'none';
+        
+        // 监听密码输入框变化
+        passwordInput.addEventListener('input', function() {
+            if (this.value.length > 0) {
+                passwordToggle.style.display = 'block';
+            } else {
+                passwordToggle.style.display = 'none';
+            }
+        });
+        
+        // 切换密码显隐状态
+        passwordToggle.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                this.textContent = '👁️';
+            } else {
+                passwordInput.type = 'password';
+                this.textContent = '🔒';
+            }
+        });
+    </script>
+</body>
+</html>
